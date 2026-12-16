@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM JUMP constraints are exact: flag forced to the nonzero-condition indicator, inverse unique",
+  "claim": "Over pinned leanEthereum/leanVM@b813e6792f81be77b6b6bef8baae539a0426fe48, theorem LeanVmJumpConstraintsExact.jumpConstraints_exact characterizes the JUMP table constraints jumpConstraints of Statement.Verifier.Layout exactly, with no dependencies. For every column list, writing c for column 5 (v_cond), w for column 12 (w) and b for column 13 (b): (1) jumpConstraints columns = [b + c * w, c * (b + 1)] and its length is exactly 2; (2) both constraints vanish if and only if c = 0 and b = 0 with w free, or c is nonzero, b = -1 and c * w = 1, so in the characteristic-two field E the flag is exactly the indicator that the condition is nonzero and w is its inverse; (3) vanishing forces b = 0 or b = -1, and at a nonzero condition w = c inverse uniquely; (4) only columns 5, 12 and 13 matter, and two rows with the same nonzero condition and vanishing constraints have the same flag and inverse; (5) the explicit fourteen-column deployment row replicate 5 0 ++ [c] ++ replicate 6 0 ++ [w, b] gives [b + c * w, c * (b + 1)], and for every condition c some w and b vanish both constraints with the flag matching the case. A verifier reader can therefore replace the docstring claim that the pair forces b = [v_cond nonzero] with a proved iff, including sharpness witnesses and witness uniqueness.",
+  "novelty": "Novelty gate checked 2026-12-14 and rechecked 2026-12-16: GitHub code search query 'jumpConstraints repo:MuncleUscles/verified-ethereum' returned total_count 0, and concept query 'jumpConstraintsIndicator repo:MuncleUscles/verified-ethereum' also returned total_count 0. Open pull request search 'jumpConstraints repo:MuncleUscles/verified-ethereum is:pr is:open' returned exactly one pull request, #469, a zerocheck survival bound for a violated JUMP row through the table phase; it does not state the exact vanishing iff, the flag and inverse forcing, witness uniqueness, or the deployment row form proved here. The usual small-function candidates were rejected the same day because foldPairs, polyEval and log2Ceil already appear in 6, 10 and 10 open pull requests respectively. No credited submission states this characterization; dependencies are empty and nothing credited is re-derived. Rechecked 2026-12-16: GitHub code search query 'jumpConstraints repo:MuncleUscles/verified-ethereum' again returned total_count 0.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Verifier/Layout.lean",
+      "relationship": "Pinned upstream definitions of jumpColumns and jumpConstraints, imported directly; the docstring states the pair forces b = [v_cond nonzero], and this result proves the full iff with sharpness and uniqueness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/469",
+      "relationship": "Open zerocheck survival bound for a violated JUMP row through the table phase. Probabilistic survival of a violation, not the exact algebraic characterization of when both constraints vanish."
+    }
+  ],
+  "research_direction": "leanVM verifier table constraints: exact algebraic forcing of the JUMP flag and inverse columns.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Verifier/Layout.lean",
+        "title": "leanVM Statement.Verifier.Layout: jumpColumns and jumpConstraints definitions",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the JUMP table columns and the two constraints whose exact vanishing behaviour is proved here.",
+        "priority_evidence": "Pinned leanVM@b813e679, the Policy v7 library pin recorded in the track configuration."
+      }
+    ],
+    "discovery_basis": "Scouted 2026-12-14, novelty rechecked 2026-12-16, under the small pinned verifier-function pattern: foldPairs, polyEval and log2Ceil were already covered by open pull requests, while jumpConstraints had zero code-search hits in the track repository and only one open pull request mention, a zerocheck survival bound. The docstring forcing claim had no proved iff, no sharpness witness and no uniqueness statement. The theorem and proof were written for this submission and checked locally against a definition-identical stub over the rationals with Lean 4.36.0, axioms propext, Classical.choice and Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-jump-constraints-exact.json",
+    "reproduce": "Hosted preflight on the PR (comment Open-Mathematics-Check), then the trusted worker re-checks the bundle against the pinned Policy v7 library. Locally the proof compiles clean against a definition-identical stub (E as the rationals, same jumpColumns and jumpConstraints) under Lean 4.36.0 with axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4620c0de539ecc81b74b7499a1e4b29d9a16f769",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Stated and proved the exact vanishing characterization of the pinned leanVM JUMP constraints, including flag forcing, inverse uniqueness, three-column dependence, deployment row form and sharpness witnesses, written by an AI agent (Muse Spark via the Muse harness; no other model route was attempted or failed in this session) acting for the wallet owner."
+  },
+  "limitations": "Covers only the two algebraic JUMP constraints over the pinned Layout definitions. It does not cover the JUMP table flushes, the bus or table-phase zerocheck, program-counter semantics of a taken jump, or the Rust implementation. The flag value is stated as -1, which equals 1 in the characteristic-two field E; the characteristic-two identification itself is not reproved here."
+}
