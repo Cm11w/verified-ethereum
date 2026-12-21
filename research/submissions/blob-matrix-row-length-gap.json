@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "BlobMatrix.build admits a non-codeword row: empty-row matrix publishes the zero codeword DA root but can never open",
+  "claim": "Over pinned leanEthereum/leanVM@ce9d18fe2679781bd3e575182234dc4372b176ea, theorem BlobMatrixRowLengthGap.blob_matrix_row_length_gap exhibits a concrete defect at the aggregation entry point. BlobMatrix is documented as a matrix whose rows are each the codeword of one blob, and LeanVM.Da.MatrixWitness.Opens requires every row to hold exactly 2^LeanDa.logM symbols, but LeanVM.Aggregate.BlobMatrix.build checks only the number of rows. The theorem proves: (1) build accepts the one-row matrix a with the empty row and the one-row matrix b with the full zero codeword, a.rows differs from b.rows, every row of a violates the codeword length and every row of b meets it; (2) a.commitment = b.commitment, because LeanDa.cellsOfRows pads missing symbols with zero, so two different matrices publish the same DA root with no Keccak collision; (3) a.witness satisfies Opens for no root and no challenge, yet publishedDaRoot publishes a's commitment as the node DA root, identically to b's; (4) generally build accepts a single row of any length n, such a matrix never opens when n differs from 2^LeanDa.logM, and for n at most 2^LeanDa.logM its commitment and published root equal b's; (5) build rows = some m exactly when the row count is in range and m.rows = rows, so no row-length check exists anywhere in the constructor; and (6) any admitted matrix with a non-codeword row publishes its root while its witness can never open. assemble feeds Option BlobMatrix into publishedDaRoot with no further row-length check, so a node can publish a DA root for a matrix that is not a matrix of codewords and that no witness can open.",
+  "novelty": "Novelty gate checked 2026-12-20: GitHub code search query 'BlobMatrix.build repo:MuncleUscles/verified-ethereum' returned total_count 0 with incomplete_results false, and query 'cellsOfRows repo:MuncleUscles/verified-ethereum' also returned total_count 0. Open pull request search 'repo:MuncleUscles/verified-ethereum is:pr is:open BlobMatrix' returned total_count 2 (PR 2247 LeanDA Merkle interface exactness and PR 3785 counting matrices compatible with per-row cell samples), neither about row length in BlobMatrix.build, and 'repo:MuncleUscles/verified-ethereum is:pr is:open cellsOfRows' returned total_count 1 (the same PR 3785). research/submissions/blob-matrix-row-length-gap.json does not exist on the research branch. Code search indexes the default branch, so the open-PR searches are the determining novelty evidence.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Spec/Aggregate.lean",
+      "relationship": "Pinned upstream definitions of BlobMatrix, BlobMatrix.build, BlobMatrix.commitment and publishedDaRoot, imported directly; the BlobMatrix docstring states each row is the codeword of one blob."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Security/GuestSoundness.lean",
+      "relationship": "Pinned upstream MatrixWitness.Opens, the normative contract requiring every row to hold exactly 2^LeanDa.logM symbols and commit to the root."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Spec/Schemes/LeanDa.lean",
+      "relationship": "Pinned upstream LeanDa.cellsOfRows, which pads a symbol a row lacks with zero, and LeanDa.commitCells, the commitment the DA root binds."
+    }
+  ],
+  "research_direction": "leanVM aggregation DA soundness: BlobMatrix constructor must enforce codeword row length before a root is published.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Spec/Aggregate.lean",
+        "title": "leanVM aggregation API: BlobMatrix, build, commitment, publishedDaRoot, assemble",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "Defines the constructor and publication path shown to admit and publish a non-codeword matrix.",
+        "priority_evidence": "Pinned upstream source at leanEthereum/leanVM commit ce9d18fe2679781bd3e575182234dc4372b176ea defines BlobMatrix.build checking only row count in formal/Spec/Aggregate.lean."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Security/GuestSoundness.lean",
+        "title": "leanVM guest soundness: MatrixWitness.Opens",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "States the exact codeword row-length contract the admitted matrix can never satisfy.",
+        "priority_evidence": "Pinned upstream source at the same commit defines MatrixWitness.Opens with the row-length clause in formal/Security/GuestSoundness.lean."
+      }
+    ],
+    "discovery_basis": "Bug-hunting over the pinned Wave 2 stack on 2026-12-20: compared the BlobMatrix.build constructor check against the MatrixWitness.Opens row-length contract and found the empty-row witness; novelty checked the same day by GitHub code search for BlobMatrix.build and cellsOfRows in MuncleUscles/verified-ethereum, both zero hits, and open-PR searches returning only PR 2247 and PR 3785 on different root defects."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/blob-matrix-row-length-gap.json",
+    "reproduce": "Hosted preflight on the PR (comment Open-Mathematics-Check), then the trusted worker re-checks the bundle against the pinned Policy v7 library (leanVM@1dc25498). Locally the proof compiles clean against a definition-shaped stub (same BlobMatrix, build, cellsOfRows, Opens and publishedDaRoot bodies) under Lean 4.36.0 with axioms exactly propext and Quot.sound; pnp format and pnp check results are recorded in the PR description."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4620c0de539ecc81b74b7499a1e4b29d9a16f769",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original bug-hunt witness and formalization by Muse Spark via the Muse harness on 2026-12-20; no other model route was tried or failed in this session. Upstream definitions are imported from the pinned leanVM stack and are not re-proved."
+  },
+  "limitations": "The witness shows a published DA root whose matrix cannot open and a commitment collision between a non-codeword matrix and the zero codeword; it does not show a forgery against a root of a genuine codeword matrix with nonzero data, and cellsOfRows zero-padding itself is documented. The defect is the missing row-length check in BlobMatrix.build against the Opens contract, at the assemble and publishedDaRoot entry path."
+}
